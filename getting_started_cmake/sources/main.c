@@ -6,39 +6,54 @@
 #define FPS 60
 #define SPEED 4
 
-// todo: see something about uint16_t from stdint
-void movement_player(Texture2D *p, short int *x, short int *y) {
-  if (IsKeyDown(KEY_A) && *x >= 0) {
-    *x -= SPEED;
-  } else if (IsKeyDown(KEY_D) && *x <= SCREEN_WIDTH - (*p).width) {
+typedef struct {
+	Texture2D image;
+	int x;
+	int y;
+	int dx;
+	int dy;
+} Player;
 
-    *x += SPEED;
-  } else if (IsKeyDown(KEY_S) && *y <= SCREEN_HEIGHT - (*p).height) {
-    *y += SPEED;
-  } else if (IsKeyDown(KEY_W) && *y >= 0) {
-    *y -= SPEED;
-  } else if (IsKeyDown(KEY_R)) {
-    *x = SCREEN_WIDTH / 2 - (*p).width / 2;
-    *y = SCREEN_HEIGHT / 2 - (*p).width / 2;
-  }
+// todo: see something about uint16_t from stdint
+void movement_player(Player *player) {
+
+	if (player->x >= SCREEN_WIDTH - player->image.width) {
+		player->dx = -1;
+	}
+	if (player->x <= 0 ){
+		player->dx = 1;
+	}
+	if (player->y >= SCREEN_HEIGHT - player->image.height) {
+		player->dy = -1;
+	}
+	if (player->y <= 0 ){
+		player->dy = 1;
+	}
+
+	if (player->dx != 0 && player->dy != 0) {
+		player->x += SPEED / 2 * player->dx;
+		player->y += SPEED / 2 * player->dy;
+	}
 }
 
 int main(void) {
   InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
   SetTargetFPS(FPS);
 
-  Texture2D texture = LoadTexture(ASSETS_PATH "cmake.png");
-  short int texture_x = SCREEN_WIDTH / 2 - texture.width / 2;
-  short int texture_y = SCREEN_HEIGHT / 2 - texture.height / 2;
+  Player player = {
+	  LoadTexture(ASSETS_PATH "cmake.png"),
+	  SCREEN_WIDTH / 2,
+	  SCREEN_HEIGHT / 2,
+	  1,
+	  1,
+  };
 
   while (!WindowShouldClose()) {
     BeginDrawing();
 
     ClearBackground(SKYBLUE);
-
-    DrawText("R to Reset", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 40, MAROON);
-    DrawTexture(texture, texture_x, texture_y, WHITE);
-    movement_player(&texture, &texture_x, &texture_y);
+    movement_player(&player);
+    DrawTexture(player.image, player.x, player.y, WHITE);
 
     EndDrawing();
   }
