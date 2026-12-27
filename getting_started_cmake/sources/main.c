@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include <stdint.h>
 
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 450
@@ -8,10 +9,10 @@
 
 typedef struct {
 	Texture2D image;
-	int x;
-	int y;
-	int dx;
-	int dy;
+	uint16_t x;
+	uint16_t y;
+	int8_t dx;
+	int8_t dy;
 } Player;
 
 // todo: see something about uint16_t from stdint
@@ -20,13 +21,13 @@ void movement_player(Player *player) {
 	if (player->x >= SCREEN_WIDTH - player->image.width) {
 		player->dx = -1;
 	}
-	if (player->x <= 0 ){
+	if (player->x <= 1 ){
 		player->dx = 1;
 	}
 	if (player->y >= SCREEN_HEIGHT - player->image.height) {
 		player->dy = -1;
 	}
-	if (player->y <= 0 ){
+	if (player->y <= 1 ){
 		player->dy = 1;
 	}
 

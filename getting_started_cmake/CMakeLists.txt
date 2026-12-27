@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.5.2)
+cmake_minimum_required(VERSION 4.3.0)
 project(my_raylib_game LANGUAGES C)
 set(CMAKE_C_STANDARD 99)
 
