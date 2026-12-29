@@ -1,22 +1,31 @@
 #include "raylib.h"
+#include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
 #define WINDOW_TITLE "Scenary"
-#define FPS 5
+#define FPS 60
 
 #define STARS_COUNT 60
 #define WAVE_COUNT 20
 
-void DrawOcean(Color ocean, Color waves) {
+#define SPEED_WAVE .5f
+#define SPEED_GLOWING 4
+
+void DrawOcean(Color ocean, Color waves, float time) {
   DrawRectangle(0, (SCREEN_HEIGHT / 2) + 100, SCREEN_WIDTH, SCREEN_HEIGHT,
                 ocean);
 
   for (int i = 0; i < WAVE_COUNT; i++) {
-    DrawLine(0, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100),
-             SCREEN_WIDTH, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100),
-             waves);
+    int base_y = (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100) + i;
+    int y = base_y + sinf(time * SPEED_WAVE + i) * 2.f;
+
+    DrawLine(0, y, SCREEN_WIDTH, y, waves);
+    // DrawLine(0, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100),
+    //          SCREEN_WIDTH, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) +
+    //          100), waves);
   }
 }
 
@@ -44,18 +53,26 @@ int main(void) {
   }
 
   while (!WindowShouldClose()) {
-    BeginDrawing();
+    float time = GetTime();
+    float dt = GetFrameTime();
 
+    BeginDrawing();
     ClearBackground(dark_purple);
 
     for (int i = 0; i < STARS_COUNT; i++) {
-      DrawCircleV(stars[i].position, GetRandomValue(10, 40) / 10.f, RAYWHITE);
-      DrawCircleV(stars_ocean[i].position, GetRandomValue(10, 40) / 10.f,
-                  RAYWHITE);
+      // I don't understand math, but I know that sinf returns -1 ~ 1
+      // 1.8f is like a threshold (if I understand it correctly)
+      // so 1.8 + 1 = 2.8 or 1.8 - 1 = 0.8
+      // It means that my radius it's in between 0.8 ~ 2.8
+      float radius = 1.8f + sinf(time * SPEED_GLOWING + i);
+
+      printf("star %d: radius = %.2f\n", i, radius);
+
+      DrawCircleV(stars[i].position, radius, RAYWHITE);
+      DrawCircleV(stars_ocean[i].position, radius, RAYWHITE);
     }
 
-    DrawOcean(light_purple, light_white);
-
+    DrawOcean(light_purple, light_white, time);
     EndDrawing();
   }
 
