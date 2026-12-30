@@ -1,11 +1,10 @@
 #include "raylib.h"
 #include <math.h>
 #include <stdint.h>
-#include <stdio.h>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
-#define WINDOW_TITLE "Scenary"
+#define WINDOW_TITLE "Scenary (No Shaders)"
 #define FPS 60
 
 #define COUNT_STARS 60
@@ -21,7 +20,6 @@ typedef struct
 
 void DrawOcean(Color color_ocean, Color color_waves, float time)
 {
-
     DrawRectangle(0, ((int)(SCREEN_HEIGHT / 2) + 100) + sinf(time * SPEED_WAVE) * 2.f, SCREEN_WIDTH,
                   SCREEN_HEIGHT, color_ocean);
 
@@ -43,8 +41,6 @@ void DrawSky(float time, Star *stars, Star *stars_ocean)
         // so 1.8 + 1 = 2.8 or 1.8 - 1 = 0.8
         // It means that my radius it's in between 0.8 ~ 2.8
         float radius = 1.8f + sinf(time * SPEED_GLOWING + i);
-
-        printf("star %d: radius = %.2f\n", i, radius);
 
         DrawCircleV(stars[i].position, radius, RAYWHITE);
         DrawCircleV(stars_ocean[i].position, radius, RAYWHITE);

@@ -3,63 +3,67 @@
 
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 450
-#define WINDOW_TITLE "Getting Started"
+#define WINDOW_TITLE "Getting Started (Cmake)"
 #define FPS 60
 #define SPEED 4
 
-typedef struct {
-	Texture2D image;
-	uint16_t x;
-	uint16_t y;
-	int8_t dx;
-	int8_t dy;
+typedef struct
+{
+    Texture2D image;
+    Vector2 pos;
+    Vector2 dir;
 } Player;
 
-// todo: see something about uint16_t from stdint
-void movement_player(Player *player) {
+void movement_player(Player *player)
+{
 
-	if (player->x >= SCREEN_WIDTH - player->image.width) {
-		player->dx = -1;
-	}
-	if (player->x <= 1 ){
-		player->dx = 1;
-	}
-	if (player->y >= SCREEN_HEIGHT - player->image.height) {
-		player->dy = -1;
-	}
-	if (player->y <= 1 ){
-		player->dy = 1;
-	}
+    if (player->pos.x >= SCREEN_WIDTH - player->image.width)
+    {
+        player->dir.x = -1;
+    }
+    if (player->pos.x <= 1)
+    {
+        player->dir.x = 1;
+    }
+    if (player->pos.y >= SCREEN_HEIGHT - player->image.height)
+    {
+        player->dir.y = -1;
+    }
+    if (player->pos.y <= 1)
+    {
+        player->dir.y = 1;
+    }
 
-	if (player->dx != 0 && player->dy != 0) {
-		player->x += SPEED / 2 * player->dx;
-		player->y += SPEED / 2 * player->dy;
-	}
+    if (player->dir.x != 0 && player->dir.y != 0)
+    {
+        player->pos.x += (float)SPEED / 2 * player->dir.x;
+        player->pos.y += (float)SPEED / 2 * player->dir.y;
+    }
 }
 
-int main(void) {
-  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
-  SetTargetFPS(FPS);
+int main(void)
+{
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
+    SetTargetFPS(FPS);
 
-  Player player = {
-	  LoadTexture(ASSETS_PATH "cmake.png"),
-	  SCREEN_WIDTH / 2,
-	  SCREEN_HEIGHT / 2,
-	  1,
-	  1,
-  };
+    Player player = {
+        LoadTexture(ASSETS_PATH "cmake.png"),
+        (float)SCREEN_WIDTH / 2,
+        (float)SCREEN_HEIGHT / 2,
+        1,
+        1,
+    };
 
-  while (!WindowShouldClose()) {
-    BeginDrawing();
+    while (!WindowShouldClose())
+    {
+        BeginDrawing();
+        ClearBackground(SKYBLUE);
+        movement_player(&player);
+        DrawTexture(player.image, player.pos.x, player.pos.y, WHITE);
+        EndDrawing();
+    }
 
-    ClearBackground(SKYBLUE);
-    movement_player(&player);
-    DrawTexture(player.image, player.x, player.y, WHITE);
+    CloseWindow();
 
-    EndDrawing();
-  }
-
-  CloseWindow();
-
-  return 0;
+    return 0;
 }
