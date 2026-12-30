@@ -9,9 +9,9 @@
 #define FPS 60
 
 #define STARS_COUNT 60
-#define WAVE_COUNT 20
+#define WAVE_COUNT 16
 
-#define SPEED_WAVE .5f
+#define SPEED_WAVE 8
 #define SPEED_GLOWING 4
 
 void DrawOcean(Color ocean, Color waves, float time) {
@@ -19,13 +19,10 @@ void DrawOcean(Color ocean, Color waves, float time) {
                 ocean);
 
   for (int i = 0; i < WAVE_COUNT; i++) {
-    int base_y = (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100) + i;
-    int y = base_y + sinf(time * SPEED_WAVE + i) * 2.f;
+    int base_y = (SCREEN_HEIGHT / 2) + 120 + i * 26;
+    int y = base_y + sinf(time * SPEED_WAVE + i) * 4.f;
 
-    DrawLine(0, y, SCREEN_WIDTH, y, waves);
-    // DrawLine(0, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) + 100),
-    //          SCREEN_WIDTH, (SCREEN_HEIGHT / 2) + (GetRandomValue(0, 200) +
-    //          100), waves);
+    DrawLine(0, y + 8, SCREEN_WIDTH, y, waves);
   }
 }
 
@@ -34,8 +31,8 @@ int main(void) {
   SetTargetFPS(FPS);
 
   Color dark_purple = {35, 30, 80, 255};
-  Color light_purple = {50, 48, 79, 250};
-  Color light_white = {255, 255, 255, 10};
+  Color light_purple = {50, 48, 79, 150};
+  Color light_white = {255, 255, 255, 50};
 
   typedef struct {
     Vector2 position;
