@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include <stdbool.h>
+#include <stdio.h>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -8,7 +9,7 @@
 
 #define SPEED_WALK 150.f
 #define SPEED_RUN 300.f
-#define SPEED_BREAK 2.f
+#define SPEED_BREAK 125.f
 #define JUMP_HEIGHT 100.0f
 #define TIME_TO_APEX 0.6f
 #define GRAVITY ((2.0f * JUMP_HEIGHT) / (TIME_TO_APEX * TIME_TO_APEX))
@@ -84,11 +85,11 @@ void player_movement(Player *player, float dt)
     {
         if (player->vel.x > 0)
         {
-            player->vel.x -= SPEED_BREAK;
+            player->vel.x -= SPEED_BREAK * dt;
         }
         else if (player->vel.x < 0)
         {
-            player->vel.x += SPEED_BREAK;
+            player->vel.x += SPEED_BREAK * dt;
         }
         else
         {
