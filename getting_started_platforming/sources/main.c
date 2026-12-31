@@ -1,5 +1,7 @@
 #include "raylib.h"
+#include <math.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -8,11 +10,12 @@
 
 #define SPEED_WALK 150.f
 #define SPEED_RUN 300.f
+#define SPEED_BREAK 10.f
 #define JUMP_HEIGHT 100.0f
 #define TIME_TO_APEX 0.6f
 #define GRAVITY ((2.0f * JUMP_HEIGHT) / (TIME_TO_APEX * TIME_TO_APEX))
 #define JUMP_VELOCITY (GRAVITY * TIME_TO_APEX)
-#define KNOCKBACK_FORCE 20.f
+#define KNOCKBACK_FORCE 1.5f
 #define DOUBLE_JUMP 4.f
 
 #define CENTER_X ((float)SCREEN_WIDTH / 2)
@@ -35,6 +38,7 @@ typedef struct
 typedef struct
 {
     int hp;
+    Vector2 dir;
     Vector2 pos;
     Vector2 size;
     Vector2 vel;
@@ -84,6 +88,22 @@ void player_movement(Player *player, float dt)
     else
     {
         player->vel.x = 0;
+        // if (player->vel.x == 0)
+        // {
+        //     player->vel.x = 0;
+        // }
+        // else
+        // {
+        //     player->vel.x += player->vel.x > 0 ? -SPEED_BREAK : SPEED_BREAK;
+        // }
+        // if (player->vel.x > 0)
+        //     player->vel.x = fmaxf(0.0f, player->vel.x - SPEED_BREAK * dt);
+        // else if (player->vel.x < 0)
+        //     player->vel.x = fminf(0.0f, player->vel.x + SPEED_BREAK * dt);
+        // else
+        // {
+        //     player->vel.x = 0;
+        // }
     }
 
     if (IsKeyPressed(KEY_SPACE))
@@ -116,6 +136,17 @@ void update_enemy(Enemy *enemy, float dt)
         enemy->vel.y += GRAVITY * dt;
         enemy->isGrounded = false;
     }
+
+    if (enemy->pos.x <= 0)
+    {
+        enemy->dir.x = 1;
+    }
+    else if (enemy->pos.x >= SCREEN_WIDTH - enemy->size.x)
+    {
+        enemy->dir.x = -1;
+    }
+
+    enemy->vel.x = SPEED_RUN * enemy->dir.x;
 }
 
 void handle_collision(Player *player, Enemy *enemy)
@@ -123,6 +154,7 @@ void handle_collision(Player *player, Enemy *enemy)
     if (CheckCollisionRecs(rect_player(player), rect_enemy(enemy)))
     {
         player->vel.x = (SPEED_RUN * -player->dir.x) * KNOCKBACK_FORCE;
+        player->vel.y = -JUMP_VELOCITY;
 
         if (!player->isInvincible)
         {
@@ -138,6 +170,18 @@ void handle_collision(Player *player, Enemy *enemy)
     {
         player->isInvincible = false;
         player->timer = 0.f;
+    }
+}
+
+void handle_boundaries(Player *player)
+{
+    if (player->pos.x <= 0)
+    {
+        player->vel.x = (SPEED_RUN * player->dir.x) * KNOCKBACK_FORCE;
+    }
+    else if (player->pos.x >= SCREEN_WIDTH - player->size.x)
+    {
+        player->vel.x = (SPEED_RUN * player->dir.x) * KNOCKBACK_FORCE;
     }
 }
 
@@ -163,8 +207,12 @@ int main(void)
                      .isInvincible = false,
                      .timer = 0.0f};
 
-    Enemy enemy = {
-        .hp = 3, .pos = {CENTER_X + 80.f, CENTER_Y}, .size = {40, 40}, .vel = {0, 0}, .color = RED};
+    Enemy enemy = {.hp = 3,
+                   .dir = {1, 0},
+                   .pos = {CENTER_X + 80.f, CENTER_Y},
+                   .size = {40, 40},
+                   .vel = {0, 0},
+                   .color = RED};
 
     while (!WindowShouldClose())
     {
@@ -174,6 +222,7 @@ int main(void)
         player_movement(&player, dt);
         update_enemy(&enemy, dt);
         handle_collision(&player, &enemy);
+        // handle_boundaries(&player);
 
         // ***Draw***
         BeginDrawing();
