@@ -1,6 +1,5 @@
 #include "raylib.h"
 #include <stdbool.h>
-#include <stdio.h>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -9,16 +8,22 @@
 
 #define SPEED_WALK 150.f
 #define SPEED_RUN 300.f
-#define SPEED_BREAK 125.f
-#define JUMP_HEIGHT 100.0f
-#define TIME_TO_APEX 0.6f
-#define GRAVITY ((2.0f * JUMP_HEIGHT) / (TIME_TO_APEX * TIME_TO_APEX))
+#define SPEED_BREAK 100.f
+#define JUMP_HEIGHT 100.f
+#define TIME_TO_APEX .6f
+#define GRAVITY ((2.f * JUMP_HEIGHT) / (TIME_TO_APEX * TIME_TO_APEX))
 #define JUMP_VELOCITY (GRAVITY * TIME_TO_APEX)
-#define KNOCKBACK_FORCE 1.5f
+#define KNOCKBACK_FORCE 1.f
 #define DOUBLE_JUMP 4.f
 
 #define CENTER_X ((float)SCREEN_WIDTH / 2)
 #define CENTER_Y ((float)SCREEN_HEIGHT / 2)
+
+enum PlayerTimer
+{
+    BOUNCE,
+    INVINCIBLE
+};
 
 typedef struct
 {
@@ -59,22 +64,50 @@ Rectangle rect_enemy(Enemy *enemy)
 
 Rectangle rect_floor(void) { return (Rectangle){0, 680, SCREEN_WIDTH, 40}; }
 
+void player_timing(Player *player, int attr, float sec)
+{
+    switch (attr)
+    {
+    case BOUNCE:
+        if ((GetTime() - player->timerBouncing) > sec)
+        {
+            player->isBouncing = false;
+            player->timerBouncing = 0.f;
+        }
+        break;
+
+    case INVINCIBLE:
+        if ((GetTime() - player->timerInvincible) > sec)
+        {
+            player->isInvincible = false;
+            player->timerInvincible = 0.f;
+        }
+        break;
+    }
+}
+
+bool player_can_move(Player *player) { return !player->isBouncing; }
+
 void player_movement(Player *player, float dt)
 {
 
     float current_speed = IsKeyDown(KEY_LEFT_SHIFT) ? SPEED_RUN : SPEED_WALK;
 
-    if (IsKeyDown(KEY_A) && !player->isBouncing)
+    if (player_can_move(player))
     {
-        player->dir.x = -1;
-    }
-    else if (IsKeyDown(KEY_D) && !player->isBouncing)
-    {
-        player->dir.x = 1;
-    }
-    else
-    {
-        player->dir.x = 0;
+
+        if (IsKeyDown(KEY_A))
+        {
+            player->dir.x = -1;
+        }
+        else if (IsKeyDown(KEY_D))
+        {
+            player->dir.x = 1;
+        }
+        else
+        {
+            player->dir.x = 0;
+        }
     }
 
     if (player->dir.x != 0)
@@ -172,11 +205,7 @@ void handle_collision(Player *player, Enemy *enemy)
 
     player->color = player->isInvincible ? YELLOW : WHITE;
 
-    if ((GetTime() - player->timerInvincible) > 2.0f)
-    {
-        player->isInvincible = false;
-        player->timerInvincible = 0.0f;
-    }
+    player_timing(player, INVINCIBLE, 2.f);
 }
 
 void handle_boundaries(Player *player)
@@ -204,11 +233,7 @@ void handle_boundaries(Player *player)
         }
     }
 
-    if ((GetTime() - player->timerBouncing) > 0.5f)
-    {
-        player->isBouncing = false;
-        player->timerBouncing = 0.0f;
-    }
+    player_timing(player, BOUNCE, .5f);
 }
 
 void handle_hud(Player *player)
@@ -232,8 +257,8 @@ int main(void)
                      .isGrounded = false,
                      .isInvincible = false,
                      .isBouncing = false,
-                     .timerInvincible = 0.0f,
-                     .timerBouncing = 0.0f
+                     .timerInvincible = 0.f,
+                     .timerBouncing = 0.f
 
     };
 
